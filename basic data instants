@@ -1,0 +1,85 @@
+# 📊 Sales Data Analysis using Pandas
+
+# Step 1: Import required libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Optional: Make charts look better
+sns.set(style="whitegrid", palette="muted")
+plt.rcParams['figure.figsize'] = (10, 6)
+
+# Step 2: Load CSV file
+# Replace 'sales_data.csv' with your file path
+df = pd.read_csv('sales_data.csv')
+
+# Step 3: Explore data
+print("First 5 rows of data:")
+display(df.head())
+
+print("\nBasic Info:")
+print(df.info())
+
+print("\nSummary Statistics:")
+display(df.describe())
+
+# Step 4: Basic Cleaning (optional)
+# Example: drop missing values or duplicates
+df = df.dropna()
+df = df.drop_duplicates()
+
+# Step 5: Basic Analysis
+# Example columns: 'Date', 'Region', 'Product', 'Sales', 'Quantity'
+# Adjust column names as per your actual dataset
+
+# Convert Date to datetime if available
+if 'Date' in df.columns:
+    df['Date'] = pd.to_datetime(df['Date'])
+
+# Total sales by region
+sales_by_region = df.groupby('Region')['Sales'].sum().reset_index()
+print("\nTotal Sales by Region:")
+display(sales_by_region)
+
+# Total sales by product
+sales_by_product = df.groupby('Product')['Sales'].sum().reset_index()
+print("\nTotal Sales by Product:")
+display(sales_by_product)
+
+# Monthly sales trend (if date available)
+if 'Date' in df.columns:
+    df['Month'] = df['Date'].dt.to_period('M')
+    monthly_sales = df.groupby('Month')['Sales'].sum().reset_index()
+    print("\nMonthly Sales Trend:")
+    display(monthly_sales)
+
+# Step 6: Visualizations
+
+# 🔹 Sales by Region
+plt.figure()
+sns.barplot(x='Region', y='Sales', data=sales_by_region)
+plt.title('Total Sales by Region')
+plt.xticks(rotation=45)
+plt.show()
+
+# 🔹 Sales by Product
+plt.figure()
+sns.barplot(x='Product', y='Sales', data=sales_by_product)
+plt.title('Total Sales by Product')
+plt.xticks(rotation=45)
+plt.show()
+
+# 🔹 Monthly Sales Trend
+if 'Date' in df.columns:
+    plt.figure()
+    sns.lineplot(x='Month', y='Sales', data=monthly_sales, marker='o')
+    plt.title('Monthly Sales Trend')
+    plt.xticks(rotation=45)
+    plt.show()
+
+# Step 7: Insights
+print("\n✅ Insights Summary:")
+print(f"- Top Region: {sales_by_region.loc[sales_by_region['Sales'].idxmax(), 'Region']}")
+print(f"- Top Product: {sales_by_product.loc[sales_by_product['Sales'].idxmax(), 'Product']}")
+if 'Date' in df.columns:
+    print(f"- Highest Month: {monthly_sales.loc[monthly_sales['Sales'].idxmax(), 'Month']}")
